@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constant Speed & Scientific Notation Practice</title>
+    
+    <!-- KaTeX CDN for crisp LaTeX formula rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .quiz-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            width: 750px;
+            padding: 28px;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        .score-row {
+            display: flex;
+            justify-content: space-around;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 16px;
+        }
+        .correct { color: #2ecc71; }
+        .incorrect { color: #e74c3c; }
+        
+        .graphic-container {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 24px 16px;
+            position: relative;
+            background-color: #fff;
+            margin-bottom: 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .id-badge {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 11px;
+            color: #aaa;
+            font-family: monospace;
+        }
+        
+        #latex-display {
+            font-size: 1.6em;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .instruction-banner {
+            background-color: #ffe6dc;
+            color: #e65c00;
+            text-align: center;
+            padding: 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .inputs-container {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+        .input-group label {
+            width: 32%;
+            font-size: 0.95em;
+            color: #2980b9;
+        }
+        
+        .input-wrapper {
+            width: 68%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95em;
+            box-sizing: border-box;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .sci-btn {
+            background-color: #e8f4fc;
+            color: #2980b9;
+            border: 1px solid #bce0fd;
+            border-radius: 6px;
+            padding: 0 10px;
+            height: 36px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .sci-btn:hover { background-color: #d4ebd9; }
+        
+        .feedback-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background-color: transparent;
+            flex-shrink: 0;
+        }
+        .dot-correct { background-color: #2ecc71; }
+        .dot-incorrect { background-color: #e74c3c; }
+        .dot-syntax { 
+            background-color: #e67e22; 
+            box-shadow: 0 0 8px #e67e22;
+        }
+        .dot-warning {
+            background-color: #f1c40f;
+            box-shadow: 0 0 8px #f1c40f;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit { background-color: #3498db; color: white; }
+        .btn-submit:hover { background-color: #2980b9; }
+        .btn-reset { background-color: #e67e22; color: white; }
+        .btn-reset:hover { background-color: #d35400; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <h2>Constant Speed & Scientific Notation</h2>
+    
+    <div class="score-row">
+        <span class="correct">Correct: <span id="correct-count">0</span></span>
+        <span class="incorrect">Incorrect: <span id="incorrect-count">0</span></span>
+    </div>
+
+    <div class="graphic-container">
+        <span class="id-badge">ID: <span id="sim-id">---------</span></span>
+        <div id="latex-display"></div>
+    </div>
+
+    <div class="instruction-banner" id="instruction-text">
+        Calculate the missing value and provide your answer in both formats with proper units.
+    </div>
+
+    <div class="inputs-container">
+        <!-- Box 1: Standard Notation -->
+        <div class="input-group">
+            <label for="input-std">Standard Notation:</label>
+            <div class="input-wrapper">
+                <input type="text" id="input-std" placeholder="e.g. 718 s" autocomplete="off">
+                <span class="feedback-dot" id="dot-std"></span>
+            </div>
+        </div>
+
+        <!-- Box 2: Scientific Notation -->
+        <div class="input-group">
+            <label for="input-sci">Scientific Notation:</label>
+            <div class="input-wrapper">
+                <input type="text" id="input-sci" placeholder="e.g. 7.18 × 10² s" autocomplete="off">
+                <button class="sci-btn" id="btn-sci" onclick="insertSciNotation('input-sci')">× 10ⁿ</button>
+                <span class="feedback-dot" id="dot-sci"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button class="btn btn-submit" onclick="checkAnswers()">Submit Answer</button>
+        <button class="btn btn-reset" onclick="generateNewProblem()">Next/Reset Scenario</button>
+    </div>
+</div>
+
+<script>
+    let correctTotal = 0;
+    let incorrectTotal = 0;
+    let sessionId = ""; 
+
+    let currentProblem = {
+        targetVar: "", // 'v', 'd', or 't'
+        exactValue: 0,
+        expectedUnit: "",
+        vVal: 0,
+        dVal: 0,
+        tVal: 0,
+        calculatorErrorValue: null
+    };
+
+    const supMap = {
+        '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+        '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+        '-': '⁻', '+': '⁺'
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        sessionId = generateId();
+        document.getElementById("sim-id").innerText = sessionId;
+
+        const inputSci = document.getElementById('input-sci');
+        inputSci.addEventListener("keydown", function(e) {
+            if (this.dataset.sciActive === "true") {
+                if (e.key === " " || e.key === "Enter") {
+                    this.dataset.sciActive = "false";
+                } else if (supMap[e.key]) {
+                    e.preventDefault();
+                    this.value += supMap[e.key];
+                }
+            }
+        });
+
+        generateNewProblem();
+    });
+
+    function insertSciNotation(inputId) {
+        const input = document.getElementById(inputId);
+        if (input.disabled) return;
+
+        let currentVal = input.value.trim();
+        if (!currentVal.includes("× 10")) {
+            if (currentVal.length > 0) {
+                input.value = `${currentVal} × 10`;
+            } else {
+                input.value = " × 10";
+            }
+        }
+        
+        input.dataset.sciActive = "true";
+        input.focus();
+    }
+
+    function generateId() {
+        const now = new Date();
+        const fullYearString = String(now.getFullYear());
+        const yearDigit = fullYearString.charAt(fullYearString.length - 1);
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const randomDigits = String(Math.floor(1000 + Math.random() * 9000));
+        return `${yearDigit}${month}${day}${randomDigits}`;
+    }
+
+    // Helper: Returns 3 sig-fig number
+    function get3SigFigNumber(scalePow) {
+        let mantissa = (Math.floor(Math.random() * 900) + 100) / 100; // 1.00 to 9.99
+        return mantissa * Math.pow(10, scalePow);
+    }
+
+    // Checks if rounded standard representation causes ambiguous trailing zeros (e.g., 9200, 9000)
+    function hasAmbiguousTrailingZeros(num) {
+        let roundedNum = parseFloat(num.toPrecision(3));
+        let str = roundedNum.toString();
+        
+        // If it's a whole number >= 100 ending in '0', sig figs in standard notation become ambiguous
+        if (!str.includes('.') && Math.abs(roundedNum) >= 100 && str.endsWith('0')) {
+            return true;
+        }
+        return false;
+    }
+
+    // Helper for LaTeX formatting
+    function formatValueLaTeX(num, unit) {
+        let absVal = Math.abs(num);
+        let valStr = "";
+        if (absVal >= 0.001 && absVal <= 999) {
+            valStr = parseFloat(num.toPrecision(3)).toString();
+        } else {
+            let exp = Math.floor(Math.log10(absVal));
+            let mantissa = (num / Math.pow(10, exp)).toFixed(2);
+            valStr = `${mantissa} \\times 10^{${exp}}`;
+        }
+        let unitStr = unit === "m/s" ? "\\text{ m/s}" : `\\text{ ${unit}}`;
+        return `${valStr}${unitStr}`;
+    }
+
+    function generateNewProblem() {
+        const submitBtn = document.querySelector(".btn-submit");
+        submitBtn.innerText = "Submit Answer";
+        submitBtn.style.backgroundColor = "#3498db"; 
+
+        ['std', 'sci'].forEach(type => {
+            let inputEl = document.getElementById(`input-${type}`);
+            let dotEl = document.getElementById(`dot-${type}`);
+            inputEl.disabled = false;
+            inputEl.value = "";
+            inputEl.style.backgroundColor = "#fff";
+            inputEl.onclick = null;
+            inputEl.dataset.sciActive = "false";
+            dotEl.className = "feedback-dot";
+        });
+        document.getElementById("btn-sci").disabled = false;
+
+        const targets = ['v', 'd', 't'];
+        let validScenarioFound = false;
+
+        // Loop until a scenario is generated that does NOT round to an ambiguous standard number (e.g., 9200)
+        while (!validScenarioFound) {
+            currentProblem.targetVar = targets[Math.floor(Math.random() * 3)];
+            currentProblem.calculatorErrorValue = null;
+
+            if (currentProblem.targetVar === 'v') {
+                currentProblem.expectedUnit = "m/s";
+                let d = get3SigFigNumber(Math.floor(Math.random() * 4) + 2); // 100 to 999,000 m
+                let t = get3SigFigNumber(Math.floor(Math.random() * 3) + 1); // 10 to 999 s
+                
+                currentProblem.dVal = d;
+                currentProblem.tVal = t;
+                currentProblem.exactValue = d / t;
+
+                let tExp = Math.floor(Math.log10(t));
+                let tMantissa = t / Math.pow(10, tExp);
+                if (tExp !== 0) {
+                    currentProblem.calculatorErrorValue = (d / tMantissa) * Math.pow(10, tExp);
+                }
+
+            } else if (currentProblem.targetVar === 'd') {
+                currentProblem.expectedUnit = "m";
+                let v = get3SigFigNumber(Math.floor(Math.random() * 3) - 1); // 0.10 to 99.9 m/s
+                let t = get3SigFigNumber(Math.floor(Math.random() * 3) + 1);  // 10 to 999 s
+                
+                currentProblem.vVal = v;
+                currentProblem.tVal = t;
+                currentProblem.exactValue = v * t;
+
+            } else { // targetVar === 't'
+                currentProblem.expectedUnit = "s";
+                let v = get3SigFigNumber(Math.floor(Math.random() * 2) + 1); // 10 to 99.9 m/s
+                let d = get3SigFigNumber(Math.floor(Math.random() * 4) + 3); // 1,000 to 9,990,000 m
+                
+                currentProblem.vVal = v;
+                currentProblem.dVal = d;
+                currentProblem.exactValue = d / v;
+
+                let vExp = Math.floor(Math.log10(v));
+                let vMantissa = v / Math.pow(10, vExp);
+                if (vExp !== 0) {
+                    currentProblem.calculatorErrorValue = (d / vMantissa) * Math.pow(10, vExp);
+                }
+            }
+
+            // Reject scenarios where the 3-sig-fig rounded result yields ambiguous trailing zeros
+            if (!hasAmbiguousTrailingZeros(currentProblem.exactValue)) {
+                validScenarioFound = true;
+            }
+        }
+
+        // Dynamically update placeholders
+        const u = currentProblem.expectedUnit;
+        if (u === "m/s") {
+            document.getElementById("input-std").placeholder = "e.g. 24.5 m/s";
+            document.getElementById("input-sci").placeholder = "e.g. 2.45 × 10¹ m/s";
+        } else if (u === "m") {
+            document.getElementById("input-std").placeholder = "e.g. 241000 m";
+            document.getElementById("input-sci").placeholder = "e.g. 2.41 × 10⁵ m";
+        } else {
+            document.getElementById("input-std").placeholder = "e.g. 718 s";
+            document.getElementById("input-sci").placeholder = "e.g. 7.18 × 10² s";
+        }
+
+        renderLaTeX();
+    }
+
+    function renderLaTeX() {
+        let latexString = "";
+
+        if (currentProblem.targetVar === 'v') {
+            let dTex = formatValueLaTeX(currentProblem.dVal, "m");
+            let tTex = formatValueLaTeX(currentProblem.tVal, "s");
+            latexString = `v = \\frac{d}{t} = \\frac{${dTex}}{${tTex}}`;
+        } else if (currentProblem.targetVar === 'd') {
+            let vTex = formatValueLaTeX(currentProblem.vVal, "m/s");
+            let tTex = formatValueLaTeX(currentProblem.tVal, "s");
+            latexString = `d = v \\times t = (${vTex}) \\times (${tTex})`;
+        } else {
+            let dTex = formatValueLaTeX(currentProblem.dVal, "m");
+            let vTex = formatValueLaTeX(currentProblem.vVal, "m/s");
+            latexString = `t = \\frac{d}{v} = \\frac{${dTex}}{${vTex}}`;
+        }
+
+        const container = document.getElementById("latex-display");
+        katex.render(latexString, container, {
+            throwOnError: false,
+            displayMode: true
+        });
+    }
+
+    function parseUserInput(val) {
+        let text = val.trim();
+        let unitFound = "";
+
+        if (text.toLowerCase().endsWith("m/s")) {
+            unitFound = "m/s";
+            text = text.slice(0, -3).trim();
+        } else if (text.toLowerCase().endsWith("m")) {
+            unitFound = "m";
+            text = text.slice(0, -1).trim();
+        } else if (text.toLowerCase().endsWith("s")) {
+            unitFound = "s";
+            text = text.slice(0, -1).trim();
+        }
+
+        const revSupMap = {
+            '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+            '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+            '⁻': '-', '⁺': '+'
+        };
+        let normalized = "";
+        for (let char of text) {
+            normalized += revSupMap[char] || char;
+        }
+
+        const sciRegex = /^([+-]?\d+(?:\.\d+)?)(?:\s*[x×]\s*10\^?([+-]?\d+))?/i;
+        const match = normalized.match(sciRegex);
+
+        if (!match) return { num: NaN, mantissa: NaN, mantissaStr: "", isSci: false, unit: unitFound, numStr: text };
+
+        const mantissaStr = match[1];
+        const mantissa = parseFloat(mantissaStr);
+        const hasExponent = match[2] !== undefined;
+        const exponent = hasExponent ? parseInt(match[2], 10) : 0;
+
+        return { 
+            num: mantissa * Math.pow(10, exponent), 
+            mantissa: mantissa,
+            mantissaStr: mantissaStr,
+            isSci: hasExponent,
+            unit: unitFound,
+            numStr: text.trim()
+        };
+    }
+
+    function format3SigFigSci(num) {
+        if (num === 0) return "0";
+        const exp = Math.floor(Math.log10(Math.abs(num)));
+        const mantissa = num / Math.pow(10, exp);
+        let supExp = String(exp).split('').map(c => supMap[c] || c).join('');
+        return `${mantissa.toFixed(2)} × 10${supExp}`;
+    }
+
+    function is3SigFigStandard(numStr) {
+        let clean = numStr.replace('-', '').trim();
+        if (clean.includes('.')) {
+            let withoutLeading = clean.replace(/^0+\.?0*/, '');
+            let digitsOnly = withoutLeading.replace('.', '');
+            return digitsOnly.length === 3;
+        } else {
+            let trimmed = clean.replace(/^0+/, '').replace(/0+$/, '');
+            return trimmed.length <= 3 && clean.length >= 3;
+        }
+    }
+
+    function checkAnswers() {
+        const submitBtn = document.querySelector(".btn-submit");
+        const stdInput = document.getElementById("input-std");
+        const sciInput = document.getElementById("input-sci");
+        const stdDot = document.getElementById("dot-std");
+        const sciDot = document.getElementById("dot-sci");
+
+        if (submitBtn.innerText === "Next Problem") {
+            generateNewProblem();
+            return;
+        }
+
+        let parsedStd = parseUserInput(stdInput.value);
+        let parsedSci = parseUserInput(sciInput.value);
+
+        // Calculate expected rounded target (3 Sig Figs)
+        let roundedExpectedNum = parseFloat(currentProblem.exactValue.toPrecision(3));
+
+        // 1. Check Units / Syntax Screening
+        let stdSyntaxOk = !isNaN(parsedStd.num) && parsedStd.unit === currentProblem.expectedUnit;
+        let sciSyntaxOk = !isNaN(parsedSci.num) && parsedSci.unit === currentProblem.expectedUnit;
+
+        if (!stdSyntaxOk || !sciSyntaxOk) {
+            if (!stdSyntaxOk) {
+                stdDot.className = "feedback-dot dot-syntax";
+                stdInput.value = `${stdInput.value.split(" (")[0]} (Include '${currentProblem.expectedUnit}')`;
+                stdInput.onclick = function() { if (this.value.includes("Include")) this.value = this.value.split(" (")[0]; };
+            }
+            if (!sciSyntaxOk) {
+                sciDot.className = "feedback-dot dot-syntax";
+                sciInput.value = `${sciInput.value.split(" (")[0]} (Include '${currentProblem.expectedUnit}')`;
+                sciInput.onclick = function() { if (this.value.includes("Include")) this.value = this.value.split(" (")[0]; };
+            }
+            return;
+        }
+
+        // 2. Trapping Scientific Notation Calculator Order-of-Operations Errors
+        if (currentProblem.calculatorErrorValue !== null) {
+            let errPctStd = Math.abs((parsedStd.num - currentProblem.calculatorErrorValue) / currentProblem.calculatorErrorValue);
+            let errPctSci = Math.abs((parsedSci.num - currentProblem.calculatorErrorValue) / currentProblem.calculatorErrorValue);
+
+            if (errPctStd < 0.02 || errPctSci < 0.02) {
+                if (errPctStd < 0.02) {
+                    stdDot.className = "feedback-dot dot-syntax";
+                    stdInput.value = `${stdInput.value.split(" (")[0]} (Calc Error: Use [EE]/[EXP] button!)`;
+                    stdInput.onclick = function() { if (this.value.includes("Calc Error")) this.value = this.value.split(" (")[0]; };
+                }
+                if (errPctSci < 0.02) {
+                    sciDot.className = "feedback-dot dot-syntax";
+                    sciInput.value = `${sciInput.value.split(" (")[0]} (Calc Error: Use [EE]/[EXP] button!)`;
+                    sciInput.onclick = function() { if (this.value.includes("Calc Error")) this.value = this.value.split(" (")[0]; };
+                }
+                return;
+            }
+        }
+
+        // 3. Mathematical Evaluation (Tight 0.3% tolerance against properly rounded target)
+        let stdMathOk = Math.abs((parsedStd.num - roundedExpectedNum) / roundedExpectedNum) <= 0.003;
+        let sciMathOk = Math.abs((parsedSci.num - roundedExpectedNum) / roundedExpectedNum) <= 0.003;
+
+        // Verify Standard Notation 3 Sig-Fig constraint
+        let stdSigFigOk = is3SigFigStandard(parsedStd.numStr);
+
+        if (stdMathOk && !stdSigFigOk) {
+            stdDot.className = "feedback-dot dot-warning";
+            stdInput.value = `${stdInput.value.split(" (")[0]} (Round to 3 sig-figs: e.g. ${roundedExpectedNum})`;
+            stdInput.onclick = function() { if (this.value.includes("Round to")) this.value = this.value.split(" (")[0]; };
+            return;
+        }
+
+        // Verify Sci Notation formatting & 3 Sig-Fig Mantissa constraint
+        let absMantissa = Math.abs(parsedSci.mantissa);
+        let sciRangeOk = parsedSci.isSci && (absMantissa >= 1.0 && absMantissa < 10.0);
+        let cleanMantissaStr = parsedSci.mantissaStr.replace('.', '').replace(/^0+/, '');
+        let sciSigFigOk = cleanMantissaStr.length === 3;
+
+        if (sciMathOk && (!sciRangeOk || !sciSigFigOk)) {
+            sciDot.className = "feedback-dot dot-warning";
+            sciInput.value = `${sciInput.value.split(" (")[0]} (Round to 3 sig-figs: e.g. ${format3SigFigSci(currentProblem.exactValue)})`;
+            sciInput.onclick = function() { if (this.value.includes("Round to")) this.value = this.value.split(" (")[0]; };
+            return;
+        }
+
+        let isAllCorrect = stdMathOk && stdSigFigOk && sciMathOk && sciRangeOk && sciSigFigOk;
+
+        if (isAllCorrect) {
+            correctTotal++;
+            document.getElementById("correct-count").innerText = correctTotal;
+            stdDot.className = "feedback-dot dot-correct";
+            sciDot.className = "feedback-dot dot-correct";
+
+            stdInput.disabled = true;
+            sciInput.disabled = true;
+            document.getElementById("btn-sci").disabled = true;
+
+            submitBtn.innerText = "Next Problem";
+            submitBtn.style.backgroundColor = "#2ecc71";
+        } else {
+            incorrectTotal++;
+            document.getElementById("incorrect-count").innerText = incorrectTotal;
+
+            let stdCorrectDisplay = `${roundedExpectedNum} ${currentProblem.expectedUnit}`;
+            let sciCorrectDisplay = `${format3SigFigSci(currentProblem.exactValue)} ${currentProblem.expectedUnit}`;
+
+            if (!stdMathOk || !stdSigFigOk) {
+                stdDot.className = "feedback-dot dot-incorrect";
+                stdInput.value = `${stdInput.value.split(" (")[0]} (Expected: ${stdCorrectDisplay})`;
+            } else {
+                stdDot.className = "feedback-dot dot-correct";
+            }
+
+            if (!sciMathOk || !sciRangeOk || !sciSigFigOk) {
+                sciDot.className = "feedback-dot dot-incorrect";
+                sciInput.value = `${sciInput.value.split(" (")[0]} (Expected: ${sciCorrectDisplay})`;
+            } else {
+                sciDot.className = "feedback-dot dot-correct";
+            }
+
+            stdInput.disabled = true;
+            sciInput.disabled = true;
+            document.getElementById("btn-sci").disabled = true;
+
+            submitBtn.innerText = "Next Problem";
+            submitBtn.style.backgroundColor = "#e74c3c";
+        }
+    }
+</script>
+
+</body>
+</html>
